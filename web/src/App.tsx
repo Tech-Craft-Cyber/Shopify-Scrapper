@@ -124,7 +124,7 @@ function Topbar({ onLogout }: { onLogout: () => void }) {
                 <b>{user.name}</b><div className="faint" style={{ fontSize: 12.5 }}>{user.email}</div>
               </div>
               <Link to="/team" onClick={() => setMenu(false)}><Icon name="users" />{user.is_admin ? "Team & account" : "My account"}</Link>
-              <a href="/api/roles.csv"><Icon name="download" />Export roles (CSV)</a>
+              <a href="/api/roles.csv"><Icon name="download" />Export all open roles (CSV)</a>
               <button onClick={onLogout}><Icon name="logout" />Sign out</button>
             </div>
           )}

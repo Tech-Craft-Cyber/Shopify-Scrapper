@@ -256,10 +256,17 @@ def export_roles(user=Depends(current_user), conn=Depends(get_conn)):
     rows = list_roles(user, conn)
     buf = io.StringIO()
     w = csv.writer(buf)
-    w.writerow(["title", "agency", "tier", "location", "work_mode", "category", "source", "new", "my_status", "url"])
+    w.writerow(["title", "agency", "tier", "location", "work_mode", "category", "source", "new", "found_in_run",
+                "my_status", "url"])
+
+    def cell(v):  # stop scraped text that starts with = + - @ from running as a spreadsheet formula
+        s = "" if v is None else str(v)
+        return "'" + s if s[:1] in ("=", "+", "-", "@", "\t", "\r") else s
+
     for r in rows:
-        w.writerow([r["title"], r["agency"]["name"], r["agency"]["tier"], r["location"], r["work_mode"], r["category"],
-                    r["source"]["label"], "yes" if r["is_new"] else "", r["my"]["status"] or "", r["url"]])
+        w.writerow([cell(x) for x in (
+            r["title"], r["agency"]["name"], r["agency"]["tier"], r["location"], r["work_mode"], r["category"],
+            r["source"]["label"], "yes" if r["is_new"] else "", r["first_seen_run"], r["my"]["status"] or "", r["url"])])
     return StreamingResponse(iter(["﻿" + buf.getvalue()]), media_type="text/csv",
                              headers={"Content-Disposition": "attachment; filename=open-roles.csv"})
 

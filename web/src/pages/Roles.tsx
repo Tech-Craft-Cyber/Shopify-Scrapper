@@ -5,6 +5,7 @@ import { useApp } from "../App";
 import { Icon } from "../icons";
 import { Check, Toggle, persist, store } from "../components/bits";
 import RoleRow from "../components/RoleRow";
+import { downloadRolesCsv } from "../csv";
 import RoleDrawer from "../components/RoleDrawer";
 
 const CATEGORIES = ["Engineering", "Design", "Marketing & growth", "Project & account", "Sales", "Data & analytics", "Internship", "Other"];
@@ -94,6 +95,11 @@ export default function RolesPage() {
     ...(f.newOnly ? [["New since last scrape", () => set({ newOnly: false })] as [string, () => void]] : []),
   ];
   const nFilters = activeChips.length + (savedOnly ? 1 : 0);
+  const exportCsv = () => {
+    const day = new Date().toISOString().slice(0, 10);
+    const name = savedOnly ? "saved-roles" : nFilters || f.q.trim() || f.hideApplied || f.hideTeam ? "open-roles-filtered" : "open-roles";
+    downloadRolesCsv(filtered, `${name}-${day}.csv`);
+  };
 
   return (
     <main className="page">
@@ -105,7 +111,9 @@ export default function RolesPage() {
         </div>
         <div style={{ display: "flex", gap: 8 }}>
           <button className="btn mobile-only" onClick={() => setShowFilters(!showFilters)}><Icon name="filter" />Filters{nFilters ? ` · ${nFilters}` : ""}</button>
-          <a className="btn" href="/api/roles.csv"><Icon name="download" />Export CSV</a>
+          <button className="btn" disabled={!filtered.length} onClick={exportCsv}
+            title={nFilters || f.q.trim() ? `Export the ${filtered.length} roles that match your filters` : `Export all ${filtered.length} roles`}>
+            <Icon name="download" />Export CSV{roles && filtered.length !== roles.length ? ` · ${filtered.length}` : ""}</button>
         </div>
       </div>
       {error && <div className="error-banner" style={{ marginBottom: 12 }}>{error}</div>}
